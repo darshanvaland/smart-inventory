@@ -1,0 +1,8 @@
+asgiref==3.11.1
+django==4.2.30
+django-widget-tweaks==1.5.1
+djangorestframework==3.16.1
+python-decouple==3.8
+sqlparse==0.5.5
+typing-extensions==4.16.0
+tzdata==2026.4
