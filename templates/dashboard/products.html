@@ -1,0 +1,17 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h2>All Products</h2>
+<form method="get">
+    <select name="vendor" onchange="this.form.submit()">
+        <option value="">All Vendors</option>
+        {% for v in vendors %}
+        <option value="{{ v.id }}" {% if selected_vendor == v.id|stringformat:"s" %}selected{% endif %}>{{ v.username }}</option>
+        {% endfor %}
+    </select>
+</form>
+<ul>
+{% for p in products %}
+    <li>{{ p.name }} — {{ p.vendor.username }} — ${{ p.price }} — Active: {{ p.is_active }} — Created by: {{ p.created_by }}</li>
+{% endfor %}
+</ul>
+{% endblock %}

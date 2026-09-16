@@ -1,0 +1,9 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<p>Total Users: {{ total_users }}</p>
+<p>Total Vendors: {{ total_vendors }}</p>
+<p>Total Products: {{ total_products }}</p>
+<a href="{% url 'vendor_list' %}">View Vendors</a> |
+<a href="{% url 'product_list' %}">View Products</a>
+{% endblock %}

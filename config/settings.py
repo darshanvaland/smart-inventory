@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'products',
     'orders',
     'inventory',
+    'dashboard'
 ]
 
 MIDDLEWARE = [
@@ -80,6 +81,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+AUTH_USER_MODEL = "accounts.User"
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
