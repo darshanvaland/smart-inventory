@@ -1,0 +1,8 @@
+{% comment %}Usage: {% include 'partials/product_slider.html' with products=some_queryset %}{% endcomment %}
+<div class="product-slider-wrap">
+  <button type="button" class="slider-arrow slider-arrow-prev" aria-label="Scroll left">&#8249;</button>
+  <div class="product-slider reveal-stagger">
+    {% for product in products %}{% include 'partials/product_card.html' %}{% endfor %}
+  </div>
+  <button type="button" class="slider-arrow slider-arrow-next" aria-label="Scroll right">&#8250;</button>
+</div>

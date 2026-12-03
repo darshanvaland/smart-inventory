@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "Smart Inventory - E-commerce API",
+    "description": "Auth, catalog, vendor onboarding, cart, wishlist, and the full order/return lifecycle.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "order_number", "value": "" },
+    { "key": "item_id", "value": "" },
+    { "key": "product_slug", "value": "" },
+    { "key": "category_slug", "value": "" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "Authorization" },
+      { "key": "value", "value": "Token {{token}}" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Register", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/accounts/register/",
+          "body": { "mode": "raw", "raw": "{\n  \"username\": \"jane_doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"Str0ngPass!23\",\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"9999999999\"\n}" } } },
+        { "name": "Login (get token)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/accounts/login/",
+          "body": { "mode": "raw", "raw": "{\n  \"username\": \"jane_doe\",\n  \"password\": \"Str0ngPass!23\"\n}" } } },
+        { "name": "Me", "request": { "method": "GET", "url": "{{base_url}}/api/v1/accounts/me/" } },
+        { "name": "Add Address", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/accounts/addresses/",
+          "body": { "mode": "raw", "raw": "{\n  \"full_name\": \"Jane Doe\",\n  \"phone\": \"9999999999\",\n  \"line1\": \"221B Baker Street\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"postal_code\": \"400001\",\n  \"is_default\": true\n}" } } },
+        { "name": "List Addresses", "request": { "method": "GET", "url": "{{base_url}}/api/v1/accounts/addresses/" } }
+      ]
+    },
+    {
+      "name": "Vendors (Shop Owner)",
+      "item": [
+        { "name": "Register Shop", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/vendors/my-shop/",
+          "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane's Electronics\",\n  \"description\": \"Quality electronics at best prices\",\n  \"support_email\": \"support@janeselectronics.com\",\n  \"support_phone\": \"9999999999\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"postal_code\": \"400001\"\n}" } } },
+        { "name": "My Shop (status)", "request": { "method": "GET", "url": "{{base_url}}/api/v1/vendors/my-shop/" } },
+        { "name": "Update My Shop", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/vendors/my-shop/",
+          "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated shop description\"\n}" } } },
+        { "name": "Public Shop List", "request": { "method": "GET", "url": "{{base_url}}/api/v1/vendors/shops/" } }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        { "name": "List Categories", "request": { "method": "GET", "url": "{{base_url}}/api/v1/categories/" } },
+        { "name": "List Products", "request": { "method": "GET", "url": "{{base_url}}/api/v1/products/?ordering=-created_at" } },
+        { "name": "Product Detail", "request": { "method": "GET", "url": "{{base_url}}/api/v1/products/{{product_slug}}/" } },
+        { "name": "My Products (vendor)", "request": { "method": "GET", "url": "{{base_url}}/api/v1/my-products/" } },
+        { "name": "Create Product (vendor)", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/my-products/",
+          "body": { "mode": "raw", "raw": "{\n  \"category\": 1,\n  \"name\": \"Wireless Mouse\",\n  \"sku\": \"WM-001\",\n  \"price\": \"499.00\",\n  \"compare_at_price\": \"699.00\",\n  \"stock_quantity\": 50,\n  \"status\": \"published\",\n  \"is_active\": true\n}" } } },
+        { "name": "Create Review", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/reviews/",
+          "body": { "mode": "raw", "raw": "{\n  \"product\": 1,\n  \"rating\": 5,\n  \"title\": \"Great product\",\n  \"comment\": \"Works perfectly\"\n}" } } }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        { "name": "View Cart", "request": { "method": "GET", "url": "{{base_url}}/api/v1/cart/" } },
+        { "name": "Add to Cart", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/cart/",
+          "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"quantity\": 2\n}" } } },
+        { "name": "Update Cart Item Quantity", "request": { "method": "PATCH", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/cart/items/{{item_id}}/",
+          "body": { "mode": "raw", "raw": "{\n  \"quantity\": 3\n}" } } },
+        { "name": "Remove Cart Item", "request": { "method": "DELETE", "url": "{{base_url}}/api/v1/cart/items/{{item_id}}/" } },
+        { "name": "Clear Cart", "request": { "method": "DELETE", "url": "{{base_url}}/api/v1/cart/" } }
+      ]
+    },
+    {
+      "name": "Wishlist",
+      "item": [
+        { "name": "List Wishlist", "request": { "method": "GET", "url": "{{base_url}}/api/v1/wishlist/" } },
+        { "name": "Add to Wishlist", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/wishlist/",
+          "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1\n}" } } },
+        { "name": "Toggle Wishlist", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/wishlist/toggle/",
+          "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1\n}" } } },
+        { "name": "Remove from Wishlist", "request": { "method": "DELETE", "url": "{{base_url}}/api/v1/wishlist/{{item_id}}/" } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        { "name": "Checkout", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/orders/checkout/",
+          "body": { "mode": "raw", "raw": "{\n  \"shipping_address_id\": 1,\n  \"payment_method\": \"cod\",\n  \"customer_note\": \"Leave at the door\"\n}" } } },
+        { "name": "My Orders", "request": { "method": "GET", "url": "{{base_url}}/api/v1/orders/" } },
+        { "name": "Order Detail", "request": { "method": "GET", "url": "{{base_url}}/api/v1/orders/{{order_number}}/" } },
+        { "name": "Order Tracking", "request": { "method": "GET", "url": "{{base_url}}/api/v1/orders/{{order_number}}/tracking/" } },
+        { "name": "Cancel Order", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/orders/{{order_number}}/cancel/",
+          "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Changed my mind\"\n}" } } },
+        { "name": "Cancel Order Item", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/orders/{{order_number}}/items/{{item_id}}/cancel/",
+          "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Found cheaper elsewhere\"\n}" } } },
+        { "name": "Request Return", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}],
+          "url": "{{base_url}}/api/v1/orders/{{order_number}}/items/{{item_id}}/return/",
+          "body": { "mode": "raw", "raw": "{\n  \"reason\": \"damaged\",\n  \"description\": \"Item arrived with a cracked screen\"\n}" } } },
+        { "name": "Cancel Return Request", "request": { "method": "POST", "url": "{{base_url}}/api/v1/orders/{{order_number}}/items/{{item_id}}/return/cancel/" } }
+      ]
+    },
+    {
+      "name": "SEO",
+      "item": [
+        { "name": "sitemap.xml", "request": { "method": "GET", "url": "{{base_url}}/sitemap.xml" } },
+        { "name": "robots.txt", "request": { "method": "GET", "url": "{{base_url}}/robots.txt" } }
+      ]
+    }
+  ]
+}

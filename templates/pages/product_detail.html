@@ -1,0 +1,111 @@
+{% extends 'base/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ product.resolved_meta_title|default:product.name }} - {{ site_settings.site_name|default:"Smart Inventory" }}{% endblock %}
+{% block meta_description %}{{ product.resolved_meta_description|default:product.short_description }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:28px">
+
+  <div class="breadcrumbs">
+    <a href="{% url 'home' %}">Home</a> &rsaquo;
+    <a href="{% url 'home' %}?category={{ product.category.slug }}">{{ product.category.name }}</a> &rsaquo;
+    <span>{{ product.name }}</span>
+  </div>
+
+  <div class="pdp-layout">
+    <div class="reveal">
+      {% with images=product.images.all %}
+      <div class="pdp-gallery-main">
+        <img id="pdp-main-image" src="{{ product.primary_image.image.url }}" alt="{{ product.name }}">
+      </div>
+      {% if images|length > 1 %}
+      <div class="pdp-thumbs">
+        {% for img in images %}
+        <div class="pdp-thumb{% if img.is_primary or forloop.first %} active{% endif %}" data-full-image="{{ img.image.url }}">
+          <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="reveal">
+      <div class="pdp-shop">Sold by <a href="?">{{ product.shop.name }}</a></div>
+      <h1 class="pdp-title">{{ product.name }}</h1>
+
+      {% if product.rating_count > 0 %}
+        <div class="pdp-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {{ product.rating_avg }} &middot; {{ product.rating_count }} rating{{ product.rating_count|pluralize }}</div>
+      {% else %}
+        <div class="pdp-rating">No ratings yet</div>
+      {% endif %}
+
+      <div class="pdp-price-row">
+        <span class="pdp-price-now">&#8377;{{ product.price|intcomma }}</span>
+        {% if product.compare_at_price and product.compare_at_price > product.price %}
+          <span class="pdp-price-was">&#8377;{{ product.compare_at_price|intcomma }}</span>
+        {% endif %}
+      </div>
+      {% if product.discount_percent > 0 %}
+        <div class="pdp-discount">You save {{ product.discount_percent }}% on this order</div>
+      {% endif %}
+
+      {% if product.is_in_stock %}
+        {% if product.is_low_stock %}
+          <div class="pdp-stock low-stock">Only {{ product.stock_quantity }} left - order soon</div>
+        {% else %}
+          <div class="pdp-stock in-stock">In stock and ready to ship</div>
+        {% endif %}
+      {% else %}
+        <div class="pdp-stock out-stock">Currently out of stock</div>
+      {% endif %}
+
+      {% if product.is_in_stock %}
+      <div class="pdp-qty-row">
+        <label for="pdp-qty" class="field-label" style="margin:0">Qty</label>
+        <input type="number" id="pdp-qty" class="pdp-qty-input" value="1" min="1" max="{{ product.stock_quantity }}">
+      </div>
+      {% endif %}
+
+      <div class="pdp-actions">
+        {% if product.is_in_stock %}
+          <button type="button" id="pdp-add-to-cart" class="btn btn-primary btn-grow" data-product-id="{{ product.id }}">Add to Cart</button>
+        {% else %}
+          <span class="out-of-stock-pill">Out of stock</span>
+        {% endif %}
+        <button type="button" class="wishlist-toggle-static btn btn-outline wishlist-toggle" data-product-id="{{ product.id }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          Wishlist
+        </button>
+      </div>
+
+      {% if product.short_description %}<p class="pdp-short-desc">{{ product.short_description }}</p>{% endif %}
+
+      <div class="pdp-usp-mini">
+        <span>&#128230; Free delivery over &#8377;{{ free_shipping_threshold }}</span>
+        <span>&#8635; 7-day easy returns</span>
+        <span>&#128274; Secure checkout</span>
+      </div>
+
+      <div class="pdp-specs">
+        <div class="pdp-spec-row"><span class="pdp-spec-label">SKU</span><span>{{ product.sku }}</span></div>
+        <div class="pdp-spec-row"><span class="pdp-spec-label">Category</span><span>{{ product.category.name }}</span></div>
+        <div class="pdp-spec-row"><span class="pdp-spec-label">Seller</span><span>{{ product.shop.name }}</span></div>
+        {% if product.weight_grams %}<div class="pdp-spec-row"><span class="pdp-spec-label">Weight</span><span>{{ product.weight_grams }}g</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if product.description %}
+  <div class="section-head reveal"><div><h2 class="section-title">Product Details</h2></div></div>
+  <div class="pdp-description reveal" style="margin-bottom:48px">{{ product.description|linebreaksbr }}</div>
+  {% endif %}
+
+  {% if related_products %}
+  <div class="section-head reveal"><div><h2 class="section-title">You May Also Like</h2></div></div>
+  <div style="margin-bottom:48px">{% include 'partials/product_slider.html' with products=related_products %}</div>
+  {% endif %}
+
+</div>
+{% endblock %}

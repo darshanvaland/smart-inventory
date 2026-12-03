@@ -1,0 +1,38 @@
+{% load humanize %}
+<div class="product-card">
+  <a href="{% url 'products:product_detail' product.slug %}" class="product-media-link">
+    <div class="product-media">
+      {% if product.discount_percent > 0 %}<span class="badge-discount">{{ product.discount_percent }}% OFF</span>{% endif %}
+      <button type="button" class="wishlist-toggle" data-product-id="{{ product.id }}" aria-label="Save to wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      </button>
+      {% with img=product.primary_image %}
+        {% if img %}<img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" loading="lazy">
+        {% else %}<span class="no-img">No image</span>{% endif %}
+      {% endwith %}
+    </div>
+  </a>
+  <div class="product-body">
+    <div class="product-shop">{{ product.shop.name }}</div>
+    <a href="{% url 'products:product_detail' product.slug %}" class="product-name-link">
+      <div class="product-name">{{ product.name }}</div>
+    </a>
+    {% if product.rating_count > 0 %}
+      <div class="product-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> {{ product.rating_avg }} ({{ product.rating_count }})</div>
+    {% endif %}
+    <div class="product-price-row">
+      <span class="price-now">&#8377;{{ product.price|intcomma }}</span>
+      {% if product.compare_at_price and product.compare_at_price > product.price %}
+        <span class="price-was">&#8377;{{ product.compare_at_price|intcomma }}</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="product-actions">
+    <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline btn-sm">View</a>
+    {% if product.is_in_stock %}
+      <button type="button" class="btn btn-primary btn-sm btn-grow" data-add-to-cart="{{ product.id }}">Add to cart</button>
+    {% else %}
+      <span class="out-of-stock-pill">Out of stock</span>
+    {% endif %}
+  </div>
+</div>

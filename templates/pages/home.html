@@ -1,0 +1,308 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{% if search_query %}Search results for "{{ search_query }}" - {% elif selected_category %}{{ selected_category.name }} - {% endif %}{{ site_settings.site_name|default:"Smart Inventory" }}{% endblock %}
+{% block meta_description %}{% if selected_category %}{{ selected_category.resolved_meta_description|default:selected_category.description|default:site_settings.default_meta_description }}{% else %}{{ site_settings.default_meta_description|default:"Shop quality products from trusted sellers, all in one place." }}{% endif %}{% endblock %}
+
+{% block content %}
+
+  {% if not search_query and not selected_category and not selected_shop %}
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="hero-eyebrow">Marketplace &middot; {{ site_settings.site_name|default:"Smart Inventory" }}</span>
+        <h1 class="hero-title">{{ site_settings.tagline|default:"Everything you need, from sellers you trust" }}</h1>
+        <p class="hero-subtitle">Shop from hundreds of independent sellers in one place - with live order tracking, 7-day hassle-free returns, and secure checkout built in from day one.</p>
+        <div class="hero-actions">
+          <a href="#products" class="btn btn-primary">Shop Now</a>
+          {% if not request.user.is_authenticated %}<a href="{% url 'accounts:register' %}" class="btn btn-outline" style="border-color:rgba(255,255,255,0.3);color:#fff">Sell on {{ site_settings.site_name|default:"Smart Inventory" }}</a>{% endif %}
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-card-stack">
+          {% for product in hero_products %}
+          <div class="hero-float-card hero-float-card-{{ forloop.counter }}">
+            <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" loading="eager">
+          </div>
+          {% empty %}
+          <div class="hero-float-card hero-float-card-1"></div>
+          {% endfor %}
+          <div class="hero-chip hero-chip-rating">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/></svg>
+            4.8 Rating
+          </div>
+          <div class="hero-chip hero-chip-delivery">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="1" y="7" width="15" height="10" rx="2"/><path d="M16 10h3.5a1.5 1.5 0 0 1 1.3.8l1.9 3.3a1.5 1.5 0 0 1 .2.7V17h-6"/><circle cx="6" cy="19.5" r="1.8"/><circle cx="18" cy="19.5" r="1.8"/></svg>
+            Fast Delivery
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-divider"></div>
+  </section>
+
+  <section class="usp-strip">
+    <div class="container">
+      <div class="usp-row reveal-stagger">
+        <div class="usp-item">
+          <div class="usp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="7" width="15" height="10" rx="2"/><path d="M16 10h3.5a1.5 1.5 0 0 1 1.3.8l1.9 3.3a1.5 1.5 0 0 1 .2.7V17h-6"/><circle cx="6" cy="19.5" r="1.8"/><circle cx="18" cy="19.5" r="1.8"/></svg></div>
+          <div><div class="usp-title">Free delivery over &#8377;{{ free_shipping_threshold }}</div><div class="usp-sub">On eligible orders, pan-India</div></div>
+        </div>
+        <div class="usp-item">
+          <div class="usp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <div><div class="usp-title">7-day easy returns</div><div class="usp-sub">Track, return, or cancel anytime</div></div>
+        </div>
+        <div class="usp-item">
+          <div class="usp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5z"/></svg></div>
+          <div><div class="usp-title">Secure checkout</div><div class="usp-sub">Your payments, always protected</div></div>
+        </div>
+        <div class="usp-item">
+          <div class="usp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <div><div class="usp-title">Verified sellers</div><div class="usp-sub">Every shop reviewed before approval</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if categories %}
+  <section class="section" id="categories">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <h2 class="section-title">Shop by Category</h2>
+          <p class="section-sub">Browse our most popular categories</p>
+        </div>
+      </div>
+      <div class="category-grid reveal-stagger">
+        {% for category in categories %}
+        <a href="?category={{ category.slug }}" class="category-card">
+          <div class="category-thumb">
+            {% if category.image %}<img src="{{ category.image.url }}" alt="{{ category.name }}">{% endif %}
+            <div class="category-overlay">
+              <div class="category-name">{{ category.name }}</div>
+              <div class="category-count">{{ category.active_product_count }} items</div>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <section class="section" id="products">
+    <div class="container">
+
+      {% if search_query or selected_category or selected_shop %}
+        <div class="section-head" style="align-items:center">
+          <div>
+            <h2 class="section-title">
+              {% if search_query %}Results for &ldquo;{{ search_query }}&rdquo;{% elif selected_shop %}{{ selected_shop.name }}{% else %}{{ selected_category.name }}{% endif %}
+            </h2>
+            <p class="section-sub">
+              {% if selected_shop %}Sold by {{ selected_shop.name }}, {{ selected_shop.city }} &middot; {% endif %}{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }} found
+            </p>
+          </div>
+          <a href="{% url 'home' %}" class="btn btn-ghost btn-sm">&larr; Back to home</a>
+        </div>
+
+        <div class="listing-layout">
+          <aside class="listing-filters">
+            <form method="get">
+              {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+              {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+              {% if selected_shop %}<input type="hidden" name="shop" value="{{ selected_shop.slug }}">{% endif %}
+
+              <div class="filter-group">
+                <div class="filter-label">Category</div>
+                {% for cat in categories %}
+                  <a href="?{% if search_query %}q={{ search_query }}&{% endif %}category={{ cat.slug }}" class="filter-chip{% if selected_category.slug == cat.slug %} active{% endif %}">{{ cat.name }}</a>
+                {% endfor %}
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-label">Price Range (&#8377;)</div>
+                <div class="filter-price-row">
+                  <input type="number" name="min_price" placeholder="Min" value="{{ min_price }}" class="field-input" min="0">
+                  <input type="number" name="max_price" placeholder="Max" value="{{ max_price }}" class="field-input" min="0">
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-label">Minimum Rating</div>
+                <label class="filter-radio"><input type="radio" name="min_rating" value="" {% if not min_rating %}checked{% endif %}> Any rating</label>
+                {% for r in "4321" %}
+                  <label class="filter-radio"><input type="radio" name="min_rating" value="{{ r }}" {% if min_rating == r %}checked{% endif %}> {{ r }}&#9733; &amp; up</label>
+                {% endfor %}
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-check"><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}> In stock only</label>
+              </div>
+
+              <div class="filter-group">
+                <div class="filter-label">Sort By</div>
+                <select name="sort" class="field-input">
+                  <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                  <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                  <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                  <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+                </select>
+              </div>
+
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary btn-block btn-sm">Apply Filters</button>
+                <a href="?{% if search_query %}q={{ search_query }}{% endif %}{% if selected_category %}category={{ selected_category.slug }}{% endif %}{% if selected_shop %}shop={{ selected_shop.slug }}{% endif %}" class="btn btn-ghost btn-block btn-sm">Clear Filters</a>
+              </div>
+            </form>
+          </aside>
+
+          <div class="listing-content">
+            {% if search_results %}
+              <div class="product-grid">
+                {% for product in search_results %}{% include 'partials/product_card.html' %}{% endfor %}
+              </div>
+              {% if page_obj.paginator.num_pages > 1 %}
+              <div class="pagination">
+                {% if page_obj.has_previous %}<a href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}" class="btn btn-outline btn-sm">&larr; Prev</a>{% endif %}
+                <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}<a href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}" class="btn btn-outline btn-sm">Next &rarr;</a>{% endif %}
+              </div>
+              {% endif %}
+            {% else %}
+              <div class="empty-state">
+                <h3>No products found</h3>
+                <p>Try different filters or a different search term.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+      {% else %}
+
+        {% if flash_deals %}
+        <div class="flash-head reveal">
+          <div class="flash-title-wrap">
+            <div class="flash-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg></div>
+            <div>
+              <h2 class="section-title">Flash Deals</h2>
+              <p class="section-sub">Today's best discounts - grab them before midnight</p>
+            </div>
+          </div>
+          <div class="countdown">
+            <span>Ends in</span>
+            <div id="deal-countdown" class="countdown-pills"></div>
+          </div>
+        </div>
+        <div style="margin-bottom:48px">{% include 'partials/product_slider.html' with products=flash_deals %}</div>
+        {% endif %}
+
+        {% if stats %}
+        <div class="stats-bar reveal" style="margin-bottom:48px">
+          <div><div class="stat-number" data-count="{{ stats.sellers }}" data-suffix="+">0</div><div class="stat-label">Verified Sellers</div></div>
+          <div><div class="stat-number" data-count="{{ stats.products }}" data-suffix="+">0</div><div class="stat-label">Products Listed</div></div>
+          <div><div class="stat-number" data-count="{{ stats.categories }}">0</div><div class="stat-label">Categories</div></div>
+          <div><div class="stat-number" data-count="7">0</div><div class="stat-label">Day Return Window</div></div>
+        </div>
+        {% endif %}
+
+        {% if featured_products %}
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-sub">Hand-picked picks you'll love</p>
+          </div>
+        </div>
+        <div style="margin-bottom:48px">{% include 'partials/product_slider.html' with products=featured_products %}</div>
+        {% endif %}
+
+        {% if top_rated_products %}
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Top Rated by Shoppers</h2>
+            <p class="section-sub">Highest-rated products across every category</p>
+          </div>
+        </div>
+        <div style="margin-bottom:48px">{% include 'partials/product_slider.html' with products=top_rated_products %}</div>
+        {% endif %}
+
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Why Shop With Us</h2>
+            <p class="section-sub">What makes {{ site_settings.site_name|default:"Smart Inventory" }} different</p>
+          </div>
+        </div>
+        <div class="why-us-grid reveal-stagger" style="margin-bottom:48px">
+          <div class="why-us-card">
+            <div class="why-us-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6-9 6-9-6z"/><path d="M3 9v6l9 6 9-6V9"/></svg></div>
+            <div class="why-us-title">True multi-vendor marketplace</div>
+            <div class="why-us-text">Every listing comes from an independently reviewed seller - more choice and better prices than a single-store shop.</div>
+          </div>
+          <div class="why-us-card">
+            <div class="why-us-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+            <div class="why-us-title">Real order tracking, end to end</div>
+            <div class="why-us-text">Follow every order from confirmed to delivered with a live timeline - no guessing where your package is.</div>
+          </div>
+          <div class="why-us-card">
+            <div class="why-us-icon" style="background:linear-gradient(135deg,#16a34a,#15803d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/></svg></div>
+            <div class="why-us-title">7-day hassle-free returns</div>
+            <div class="why-us-text">Changed your mind or got the wrong item? Request a return right from your orders page - cancel it anytime before pickup.</div>
+          </div>
+          <div class="why-us-card">
+            <div class="why-us-icon" style="background:linear-gradient(135deg,#db2777,#be185d)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5z"/></svg></div>
+            <div class="why-us-title">Buyer-first protection</div>
+            <div class="why-us-text">Secure payments and seller accountability built into every order, not bolted on as an afterthought.</div>
+          </div>
+        </div>
+
+        {% if featured_shops %}
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">Meet Our Sellers</h2>
+            <p class="section-sub">Independent shops building their business on {{ site_settings.site_name|default:"Smart Inventory" }}</p>
+          </div>
+        </div>
+        <div class="seller-grid reveal-stagger" style="margin-bottom:48px">
+          {% for shop in featured_shops %}
+          <a href="?shop={{ shop.slug }}" class="seller-card">
+            <div class="seller-avatar">{{ shop.name|first|upper }}</div>
+            <div class="seller-name">{{ shop.name }}</div>
+            <div class="seller-location">{% if shop.city %}{{ shop.city }}{% if shop.state %}, {{ shop.state }}{% endif %}{% else %}India{% endif %}</div>
+            <div class="seller-count">{{ shop.live_product_count }} product{{ shop.live_product_count|pluralize }}</div>
+            <span class="seller-visit">Visit Shop &rarr;</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="section-head reveal">
+          <div>
+            <h2 class="section-title">New Arrivals</h2>
+            <p class="section-sub">Freshly added to the marketplace</p>
+          </div>
+        </div>
+        {% if latest_products %}
+          <div style="margin-bottom:48px">{% include 'partials/product_slider.html' with products=latest_products %}</div>
+        {% else %}
+          <div class="empty-state">
+            <h3>Store is warming up</h3>
+            <p>New products will show up here as soon as our sellers list them.</p>
+          </div>
+        {% endif %}
+
+        {% if not request.user.is_authenticated %}
+        <div class="seller-cta reveal">
+          <div class="seller-cta-text">
+            <h2>Have products to sell?</h2>
+            <p>Open your shop on {{ site_settings.site_name|default:"Smart Inventory" }} in minutes. List products, track orders, and get paid - no technical setup needed.</p>
+          </div>
+          <a href="{% url 'accounts:register' %}" class="btn">Start Selling Today</a>
+        </div>
+        {% endif %}
+
+      {% endif %}
+
+    </div>
+  </section>
+{% endblock %}

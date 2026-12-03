@@ -1,0 +1,41 @@
+{% extends 'base/base.html' %}
+{% block title %}Log in - {{ site_settings.site_name|default:"Smart Inventory" }}{% endblock %}
+{% block meta_description %}Log in to your {{ site_settings.site_name|default:"Smart Inventory" }} account to track orders, manage your wishlist and cart.{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-head">
+      <h1>Welcome back</h1>
+      <p>Log in to continue to {{ site_settings.site_name|default:"Smart Inventory" }}</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" style="margin-bottom:18px">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="field-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<div class="field-error">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <div class="auth-foot">
+      New to {{ site_settings.site_name|default:"Smart Inventory" }}? <a href="{% url 'accounts:register' %}" style="color:var(--color-primary);font-weight:600">Create an account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

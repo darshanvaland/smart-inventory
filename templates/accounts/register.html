@@ -1,0 +1,72 @@
+{% extends 'base/base.html' %}
+{% block title %}Create an account - {{ site_settings.site_name|default:"Smart Inventory" }}{% endblock %}
+{% block meta_description %}Create a free {{ site_settings.site_name|default:"Smart Inventory" }} account to shop, track orders, and start selling.{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card" style="max-width:480px">
+    <div class="auth-head">
+      <h1>Create your account</h1>
+      <p>Join {{ site_settings.site_name|default:"Smart Inventory" }} to shop or start selling</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" style="margin-bottom:18px">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.first_name.id_for_label }}">First name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="field-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="field-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="field-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="field-error">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.phone.id_for_label }}">Phone</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}<div class="field-error">{{ form.phone.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <div class="auth-foot">
+      Already have an account? <a href="{% url 'accounts:login' %}" style="color:var(--color-primary);font-weight:600">Log in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
